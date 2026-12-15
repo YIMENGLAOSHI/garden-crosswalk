@@ -1,8 +1,25 @@
 name: ci
-on: [push]
+on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo OK
+      - name: structure
+        run: |
+          test -f README.md
+          test -f docs/跨线映射表.md
+          test -f NOTICE.md
+          test -f LICENSE
+          echo structure OK
+      - name: mapping table integrity
+        run: |
+          python3 - <<'PY'
+          text = open("docs/跨线映射表.md", encoding="utf-8").read()
+          for sec in ("## 一、", "## 二、", "## 三、"):
+              assert sec in text, "missing section %s" % sec
+          assert "| 失败码 |" in text, "missing failure-mode table header"
+          rows = [l for l in text.splitlines() if l.startswith("|") and "SID-F" in l]
+          assert rows, "no failure-mode rows"
+          print("mapping table OK (%d failure rows)" % len(rows))
+          PY
