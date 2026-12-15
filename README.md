@@ -36,3 +36,24 @@
 > 本仓公开的是**方法、模板与可核对记录**，不是既成结论。判定与数字以带锚点的 `docs/` 记录为准；未经外部复核的主张一律默认 **Suspended**，编译或自检通过不等于语义正确。
 
 **花园运营层**：[状态登记](https://github.com/yimeng2026/garden-registry) · [证据链（已归档→registry）](https://github.com/yimeng2026/garden-registry) · [自我审计（已归档→registry）](https://github.com/yimeng2026/garden-registry) · [总索引](https://github.com/yimeng2026/garden-index)
+
+## 目录说明
+
+| 目录 | 用途 |
+|---|---|
+| `docs/` | 跨线映射表：编号、定位、失败码三张表，各线互指的单一事实源 |
+
+## 复现命令
+
+```bash
+# 映射表结构自检（与 CI 一致）
+python3 - <<'PY'
+text = open("docs/跨线映射表.md", encoding="utf-8").read()
+for sec in ("## 一、", "## 二、", "## 三、"):
+    assert sec in text, "missing section %s" % sec
+assert "| 失败码 |" in text
+print("mapping table OK")
+PY
+```
+
+未在本机验证：无。
